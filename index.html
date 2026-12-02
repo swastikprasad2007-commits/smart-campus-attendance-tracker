@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus Attendance & Performance Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --safe: #22c55e;
+      --watch: #eab308;
+      --warn: #f97316;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .checkbox-row input {
+      width: auto;
+    }
+
+    .checkbox-row label {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+
+    .result-box {
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat strong {
+      font-size: 1.2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Smart Campus Attendance & Performance Tracker</h1>
+      <p>Course 2026CSAE100 — Interactive Attendance, Recovery & Risk Classifier</p>
+    </header>
+
+    <section class="card">
+      <h2>Check Student Course Standing</h2>
+      <form id="tracker-form">
+        <div class="grid">
+          <div>
+            <label for="studentName">Student Name / ID</label>
+            <input id="studentName" type="text" value="Pallavi Singh (S26CSEU3237)" required />
+          </div>
+          <div>
+            <label for="courseCode">Course</label>
+            <select id="courseCode">
+              <option value="CSE101 - Python Programming">CSE101 - Python Programming</option>
+              <option value="MAT102 - Engineering Mathematics">MAT102 - Engineering Mathematics</option>
+              <option value="PHY103 - Engineering Physics">PHY103 - Engineering Physics</option>
+              <option value="ENG104 - Communication Skills">ENG104 - Communication Skills</option>
+              <option value="ECE105 - Basic Electronics">ECE105 - Basic Electronics</option>
+            </select>
+          </div>
+          <div>
+            <label for="present">Classes Attended</label>
+            <input id="present" type="number" min="0" value="28" required />
+          </div>
+          <div>
+            <label for="total">Total Classes Held</label>
+            <input id="total" type="number" min="1" value="40" required />
+          </div>
+          <div>
+            <label for="marks">Average Marks (%)</label>
+            <input id="marks" type="number" min="0" max="100" step="0.1" value="56.6" required />
+          </div>
+          <div>
+            <label for="recent">Last 5 Sessions Attendance (%)</label>
+            <input id="recent" type="number" min="0" max="100" step="0.1" value="60" required />
+          </div>
+          <div>
+            <label for="remaining">Remaining Classes in Semester</label>
+            <input id="remaining" type="number" min="0" value="8" required />
+          </div>
+          <div class="checkbox-row">
+            <input id="medicalLeave" type="checkbox" />
+            <label for="medicalLeave">Approved Medical Leave</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Evaluate Standing</button>
+          <button type="button" id="addLogBtn" class="btn-secondary">Add to Session Log</button>
+          <button type="button" id="sampleBtn" class="btn-secondary">Load Sample (ENG104)</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="resultCard" class="card result-box">
+      <h2>Evaluation Result</h2>
+      <div id="riskBadge" class="badge">Safe</div>
+      <p id="riskReason"></p>
+      <div class="stats">
+        <div class="stat">
+          <span>Attendance %</span>
+          <strong id="attOut">0.0%</strong>
+        </div>
+        <div class="stat">
+          <span>Classes Needed for 75%</span>
+          <strong id="needOut">0</strong>
+        </div>
+        <div class="stat">
+          <span>Marks %</span>
+          <strong id="marksOut">0.0%</strong>
+        </div>
+        <div class="stat">
+          <span>Remaining Classes</span>
+          <strong id="remOut">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Saved Session Checks</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Att %</th>
+              <th>Marks %</th>
+              <th>Need (75%)</th>
+              <th>Risk</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MIN_ATTENDANCE = 75.0;
+    const CONDONATION_FLOOR = 65.0;
+    const HIGH_ATTENDANCE = 85.0;
+    const RECENT_TREND_FLOOR = 60.0;
+    const PASS_MARKS = 40.0;
+    const GOOD_MARKS = 60.0;
+
+    function calcAttendancePct(present, total) {
+      if (total <= 0) return 0;
+      return (present / total) * 100;
+    }
+
+    function calcClassesNeeded(present, total, target = MIN_ATTENDANCE) {
+      const currentPct = calcAttendancePct(present, total);
+      if (total <= 0 || currentPct >= target) return 0;
+      if (target >= 100) return -1;
+      const needed = (target * total - 100 * present) / (100 - target);
+      return Math.max(0, Math.ceil(needed));
+    }
+
+    function classifyRisk(attPct, marksPct, recentPct, medicalLeave, present, total, remaining) {
+      if (attPct >= MIN_ATTENDANCE) {
+        if (marksPct < PASS_MARKS) {
+          return { risk: "Academic Risk", reason: "Attendance meets threshold, but marks are below 40%.", color: "#f97316" };
+        }
+        if (attPct >= HIGH_ATTENDANCE && marksPct >= GOOD_MARKS) {
+          return { risk: "Safe", reason: "Strong attendance and marks.", color: "#22c55e" };
+        }
+        if (recentPct < RECENT_TREND_FLOOR) {
+          return { risk: "Watch", reason: "Overall attendance is fine, but last 5 sessions slipped below 60%.", color: "#eab308" };
+        }
+        return { risk: "Safe", reason: "Meets attendance and marks criteria.", color: "#22c55e" };
+      }
+
+      if (attPct >= CONDONATION_FLOOR) {
+        if (medicalLeave) {
+          return { risk: "Condonable", reason: "Approved medical leave within 65%–75% condonation range.", color: "#eab308" };
+        }
+        const need = calcClassesNeeded(present, total, MIN_ATTENDANCE);
+        if (need <= remaining) {
+          return { risk: "Attendance Risk", reason: `Needs ${need} consecutive classes to reach 75% (${remaining} remaining).`, color: "#f97316" };
+        }
+        return { risk: "Likely Detained", reason: `Needs ${need} classes, which exceeds ${remaining} remaining classes.`, color: "#ef4444" };
+      }
+
+      return { risk: "Critical", reason: "Attendance is below 65%, outside condonation floor.", color: "#ef4444" };
+    }
+
+    function readInputs() {
+      return {
+        student: document.getElementById("studentName").value.trim() || "Student",
+        course: document.getElementById("courseCode").value,
+        present: Number(document.getElementById("present").value),
+        total: Number(document.getElementById("total").value),
+        marks: Number(document.getElementById("marks").value),
+        recent: Number(document.getElementById("recent").value),
+        remaining: Number(document.getElementById("remaining").value),
+        medicalLeave: document.getElementById("medicalLeave").checked,
+      };
+    }
+
+    function evaluateCurrent() {
+      const data = readInputs();
+      const attPct = calcAttendancePct(data.present, data.total);
+      const need = calcClassesNeeded(data.present, data.total, MIN_ATTENDANCE);
+      const outcome = classifyRisk(
+        attPct,
+        data.marks,
+        data.recent,
+        data.medicalLeave,
+        data.present,
+        data.total,
+        data.remaining
+      );
+
+      document.getElementById("resultCard").classList.add("visible");
+      const badge = document.getElementById("riskBadge");
+      badge.textContent = outcome.risk;
+      badge.style.background = outcome.color;
+      document.getElementById("riskReason").textContent = outcome.reason;
+      document.getElementById("attOut").textContent = `${attPct.toFixed(1)}%`;
+      document.getElementById("needOut").textContent = need < 0 ? "N/A" : String(need);
+      document.getElementById("marksOut").textContent = `${data.marks.toFixed(1)}%`;
+      document.getElementById("remOut").textContent = String(data.remaining);
+
+      return { ...data, attPct, need, risk: outcome.risk };
+    }
+
+    function appendLogRow(entry) {
+      const tbody = document.getElementById("logBody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${entry.student}</td>
+        <td>${entry.course}</td>
+        <td>${entry.attPct.toFixed(1)}%</td>
+        <td>${entry.marks.toFixed(1)}%</td>
+        <td>${entry.need < 0 ? "N/A" : entry.need}</td>
+        <td><strong>${entry.risk}</strong></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    document.getElementById("tracker-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      evaluateCurrent();
+    });
+
+    document.getElementById("addLogBtn").addEventListener("click", () => {
+      const entry = evaluateCurrent();
+      appendLogRow(entry);
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      document.getElementById("studentName").value = "Pallavi Singh (S26CSEU3237)";
+      document.getElementById("courseCode").value = "ENG104 - Communication Skills";
+      document.getElementById("present").value = 28;
+      document.getElementById("total").value = 40;
+      document.getElementById("marks").value = 56.6;
+      document.getElementById("recent").value = 60;
+      document.getElementById("remaining").value = 8;
+      document.getElementById("medicalLeave").checked = false;
+      evaluateCurrent();
+    });
+  </script>
+</body>
+</html>
